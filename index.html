@@ -1,0 +1,3430 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة التمريض الذكية - عملية البحث في التمريض</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --font-ar: 'Cairo', sans-serif;
+            --font-en: 'Roboto', sans-serif;
+            
+            --primary: #6366F1;
+            --primary-dark: #4F46E5;
+            --primary-light: #818CF8;
+            
+            --secondary: #10B981;
+            --secondary-dark: #059669;
+            --secondary-light: #34D399;
+            
+            --accent: #F59E0B;
+            --accent-dark: #D97706;
+            
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            
+            --bg: #FFFFFF;
+            --bg-secondary: #F9FAFB;
+            --bg-card: #FFFFFF;
+            
+            --text: #111827;
+            --text-light: #6B7280;
+            
+            --border: #E5E7EB;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        body.dark-mode {
+            --bg: #0F172A;
+            --bg-secondary: #1E293B;
+            --bg-card: #1E293B;
+            --text: #F1F5F9;
+            --text-light: #CBD5E1;
+            --border: #334155;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-ar);
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .en-text {
+            font-family: var(--font-en);
+        }
+
+        /* Welcome Screen */
+        #welcome-screen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .welcome-content {
+            text-align: center;
+            color: white;
+            animation: welcomeSlideUp 0.8s ease-out;
+        }
+
+        @keyframes welcomeSlideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .lecture-en-big {
+            font-size: 3.5rem;
+            font-weight: 900;
+            font-family: var(--font-en);
+            color: white;
+            margin-bottom: 1rem;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .lecture-ar-big {
+            font-size: 3rem;
+            font-weight: 900;
+            font-family: var(--font-ar);
+            color: #FFD700;
+            text-shadow: 0 4px 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .developer-credit {
+            font-size: 1.8rem;
+            font-weight: 700;
+            font-family: var(--font-en);
+            background: linear-gradient(135deg, #FFD700, #FFA500, #FF6B6B);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-top: 2rem;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.6)); }
+            to { filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.9)); }
+        }
+
+        .loading-bar {
+            width: 400px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            margin: 2rem auto 0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .loading-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #FFD700, #FFA500, #FF6B6B, #FFD700);
+            background-size: 200% 100%;
+            animation: loadProgress 4s ease-in-out forwards, shimmer 1.5s ease-in-out infinite;
+        }
+
+        @keyframes loadProgress {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px) saturate(180%);
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            transition: transform 0.3s ease;
+            border-bottom: 1px solid var(--border);
+        }
+
+        body.dark-mode header {
+            background: rgba(30, 41, 59, 0.95);
+        }
+
+        header.hidden { 
+            transform: translateY(-100%); 
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .site-title {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .developer-name {
+            font-family: var(--font-en);
+            font-size: 1rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FF6B6B 0%, #4ECDC4 25%, #45B7D1 50%, #F7DC6F 75%, #BB8FCE 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .main-nav {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .main-nav a {
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-light);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .main-nav a:hover {
+            background: var(--gradient-primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .main-nav a.active {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: var(--bg-secondary);
+        }
+
+        /* Pages */
+        .page {
+            display: none;
+            padding: 120px 1rem 3rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            min-height: 100vh;
+        }
+
+        .page.active-page {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 2rem;
+            text-align: center;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 2rem 0 1rem;
+            color: var(--primary);
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 1.5rem 0 0.8rem;
+            color: var(--primary-dark);
+        }
+
+        h4 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 1rem 0 0.5rem;
+            color: var(--text);
+        }
+
+        /* Concept Slide */
+        .concept-slide {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .concept-slide:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        /* Numbered Section */
+        .numbered-section {
+            counter-reset: section;
+        }
+
+        .numbered-item {
+            position: relative;
+            padding-left: 3rem;
+            margin-bottom: 2rem;
+        }
+
+        .numbered-item::before {
+            counter-increment: section;
+            content: counter(section);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 2.5rem;
+            height: 2.5rem;
+            background: var(--gradient-primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        /* Dual Text Row */
+        .dual-text-row {
+            display: flex;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .english-side {
+            flex: 1;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            font-family: var(--font-en);
+            border-right: 4px solid var(--primary);
+        }
+
+        .arabic-side {
+            flex: 1;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            border-right: 4px solid var(--secondary);
+        }
+
+        /* Flashcards */
+        .flashcard-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .flashcard {
+            width: 100%;
+            max-width: 600px;
+            height: 350px;
+            perspective: 1000px;
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .flashcard-front {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .flashcard-back {
+            background: var(--gradient-secondary);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .flashcard-controls button {
+            padding: 0.75rem 1.5rem;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .flashcard-controls button:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .flashcard-counter {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Question Bank */
+        .question-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .option {
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .option:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+            border-color: var(--primary);
+        }
+
+        .option.correct {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: var(--secondary);
+        }
+
+        .option.wrong {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #EF4444;
+        }
+
+        .explanation {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            border-right: 4px solid var(--accent);
+        }
+
+        /* Exam Tricks */
+        .trick-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .trick-explanation {
+            margin: 1.5rem 0;
+            padding: 1.5rem;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            border-right: 4px solid var(--accent);
+        }
+
+        .keywords-master-box {
+            margin-top: 3rem;
+            padding: 2rem;
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .keyword-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .keyword-item {
+            padding: 1.5rem;
+            background: var(--bg-card);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .keyword-item:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .keyword-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .keyword-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Comparison */
+        .comparison-container {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .comparison-table {
+            margin-top: 1.5rem;
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .comparison-header {
+            display: flex;
+            background: var(--gradient-primary);
+            color: white;
+            font-weight: 700;
+        }
+
+        .comparison-title-en, .comparison-title-ar {
+            flex: 1;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .comparison-vs {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 1rem;
+            font-weight: 900;
+            font-size: 1.2rem;
+        }
+
+        .comparison-row, .comparison-row-ar {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .comparison-cell-left, .comparison-cell-right {
+            flex: 1;
+            padding: 1rem;
+        }
+
+        .comparison-cell-left {
+            border-right: 1px solid var(--border);
+        }
+
+        .comparison-cell-left-ar, .comparison-cell-right-ar {
+            flex: 1;
+            padding: 1rem;
+            background: var(--bg-secondary);
+        }
+
+        .comparison-cell-left-ar {
+            border-right: 1px solid var(--border);
+        }
+
+        /* Audio Dictionary */
+        .glossary-item {
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .glossary-item:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .speak-btn {
+            padding: 0.5rem 1rem;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0.5rem 0;
+        }
+
+        .speak-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Important Numbers */
+        .number-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .number-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .number-highlight {
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin: 1rem 0;
+            font-family: var(--font-en);
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, #1E40AF, #2563EB, #10B981);
+            color: white;
+            padding: 4rem 2rem;
+            margin-top: 5rem;
+            border-top: 5px solid var(--accent);
+            position: relative;
+            overflow: hidden;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: moveBackground 20s linear infinite;
+        }
+
+        @keyframes moveBackground {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .footer-content {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .contact-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+
+        .contact-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1.5rem 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .contact-item:hover {
+            transform: translateY(-5px) scale(1.05);
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .contact-icon {
+            font-size: 2.5rem;
+        }
+
+        .contact-text {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .contact-number {
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: #FFD700;
+        }
+
+        .footer-dedication {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 3rem 2rem;
+            margin: 3rem auto;
+            max-width: 900px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .dedication-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .footer-dedication h3 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: #FFD700;
+        }
+
+        .footer-dedication p {
+            font-size: 1.2rem;
+            line-height: 2;
+            font-weight: 600;
+        }
+
+        .footer-dedication strong {
+            color: #FFD700;
+            font-size: 1.1rem;
+        }
+
+        .footer-developer {
+            border-top: 2px solid rgba(255, 255, 255, 0.3);
+            padding-top: 2rem;
+            margin-top: 3rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .main-nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .main-nav a {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .lecture-en-big {
+                font-size: 2.5rem;
+            }
+
+            .lecture-ar-big {
+                font-size: 2rem;
+            }
+
+            .dual-text-row {
+                flex-direction: column;
+            }
+
+            .contact-links {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .contact-item {
+                width: 100%;
+            }
+
+            .footer-dedication {
+                padding: 2rem 1rem;
+            }
+
+            .footer-dedication p {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Welcome Screen -->
+    <div id="welcome-screen">
+        <div class="welcome-content">
+            <div class="welcome-icon">🩺</div>
+            <div class="lecture-title-main">
+                <p class="lecture-en-big">Nursing Research Process</p>
+                <p class="lecture-ar-big">عملية البحث في التمريض</p>
+            </div>
+            <p class="developer-credit">by Mohamed Salah</p>
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="header-container">
+            <div class="logo-section">
+                <div class="site-title">📚 منصة التمريض الذكية</div>
+                <div class="developer-name">by Mohamed Salah</div>
+            </div>
+            
+            <nav class="main-nav">
+                <a href="#" onclick="navigateToPage('page1', this)" class="active">📖 الشرح</a>
+                <a href="#" onclick="navigateToPage('page2', this)">🎴 فلاش كاردز</a>
+                <a href="#" onclick="navigateToPage('page3', this)">❓ بنك الأسئلة</a>
+                <a href="#" onclick="navigateToPage('page4', this)">💡 التريكات</a>
+                <a href="#" onclick="navigateToPage('page5', this)">📝 المراجعة</a>
+                <a href="#" onclick="navigateToPage('page6', this)">🔄 المقارنات</a>
+                <a href="#" onclick="navigateToPage('page7', this)">🔊 القاموس</a>
+                <a href="#" onclick="navigateToPage('page8', this)">🔢 الأرقام</a>
+            </nav>
+            
+            <button class="theme-toggle" onclick="toggleDarkMode()">🌙</button>
+        </div>
+    </header>
+
+    <!-- Page 1: Detailed Explanation -->
+    <div id="page1" class="page active-page">
+        <h1>📖 Detailed Explanation - الشرح المفصل</h1>
+        
+        <div class="concept-slide numbered-section">
+            <h2>Overview of the Research Process (نظرة عامة على عملية البحث)</h2>
+            
+            <div class="numbered-item">
+                <h3>Introduction (مقدمة)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - This lecture provides an overview of the research process in nursing<br>
+                        - Focuses on identifying nursing research problems<br>
+                        - Presented by Professor Faten Fathy Abo Baraka<br>
+                        - Course: Research in nursing MCH231
+                    </div>
+                    <div class="arabic-side">
+                        - هذه المحاضرة تقدم نظرة عامة على عملية البحث في التمريض<br>
+                        - تركز على تحديد مشاكل البحث التمريضي<br>
+                        - قدمتها الأستاذة فاتن فتحي أبو بركة<br>
+                        - المقرر: البحث في التمريض MCH231
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Learning Objectives (أهداف التعلم)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Determine factors to be considered when choosing an appropriate topic for a research study<br>
+                        - List the criteria to be considered when writing a problems statement<br>
+                        - Identify sources of nursing research problems<br>
+                        - Distinguish between the problem & purpose of the study
+                    </div>
+                    <div class="arabic-side">
+                        - تحديد العوامل التي يجب مراعاتها عند اختيار موضوع مناسب لدراسة بحثية<br>
+                        - سرد المعايير التي يجب مراعاتها عند كتابة بيان المشكلة<br>
+                        - تحديد مصادر مشاكل البحث التمريضي<br>
+                        - التمييز بين مشكلة الدراسة وغرضها
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="concept-slide numbered-section">
+            <h2>Steps in Research Process (خطوات عملية البحث)</h2>
+            
+            <div class="numbered-item">
+                <h3>Step 1: Identify the Problem (تحديد المشكلة)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - The most important step in the research process<br>
+                        - Generally starts with a broad topic area<br>
+                        - Narrows down to a specific one sentence statement of the problem<br>
+                        - A good problem statement helps guide the researcher through the entire process
+                    </div>
+                    <div class="arabic-side">
+                        - أهم خطوة في عملية البحث<br>
+                        - تبدأ عادة بموضوع واسع<br>
+                        - تضيق إلى بيان محدد للمشكلة في جملة واحدة<br>
+                        - بيان المشكلة الجيد يساعد الباحث في توجيهه خلال العملية بأكملها
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Step 2: Determine the Purpose of the Study (تحديد غرض الدراسة)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - There are differences between Purpose and the problem<br>
+                        - The problem statement addresses what will be studied<br>
+                        - The purpose furnishes why the study is being done<br>
+                        - There must be a sound rational or justification for every research study
+                    </div>
+                    <div class="arabic-side">
+                        - هناك اختلافات بين الغرض والمشكلة<br>
+                        - بيان المشكلة يوضح ما سيتم دراسته<br>
+                        - الغرض يوضح لماذا يتم إجراء الدراسة<br>
+                        - يجب أن يكون هناك مبرر منطقي لكل دراسة بحثية
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Step 3: Review the Literature (مراجعة الأدبيات)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Consists of two phases:<br>
+                        - First phase: cursory examination of available publications<br>
+                        - Second phase: in-depth, critically evaluated search of all relevant publications<br>
+                        - The goal is to narrow the focus and increase depth of knowledge
+                    </div>
+                    <div class="arabic-side">
+                        - تتكون من مرحلتين:<br>
+                        - المرحلة الأولى: فحص سريع للمنشورات المتاحة<br>
+                        - المرحلة الثانية: بحث معمق ومقيم نقداً لجميع المنشورات ذات الصلة<br>
+                        - الهدف هو تضييق التركيز وزيادة عمق المعرفة
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Criteria for Literature Review (معايير مراجعة الأدبيات)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Using articles that closely relate to the topic of interest<br>
+                        - Using current articles (usually within the past 5 years)<br>
+                        - Using both primary & secondary sources<br>
+                        - Primary source: publication in its original form<br>
+                        - Secondary source: article where one author writes about another author's work
+                    </div>
+                    <div class="arabic-side">
+                        - استخدام المقالات التي ترتبط ارتباطاً وثيقاً بالموضوع<br>
+                        - استخدام المقالات الحديثة (عادة خلال السنوات الخمس الماضية)<br>
+                        - استخدام المصادر الأولية والثانوية<br>
+                        - المصدر الأولي: منشور في شكله الأصلي<br>
+                        - المصدر الثانوي: مقال يكتب فيه مؤلف عن عمل مؤلف آخر
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Step 4: Formulate Hypothesis (صياغة الفرضية)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - An assumption or idea proposed for testing<br>
+                        - A precise, testable statement of predicted outcomes<br>
+                        - Usually involves proposing a relationship between two variables:<br>
+                        - Independent variable (what researchers change)<br>
+                        - Dependent variable (what researchers measure)
+                    </div>
+                    <div class="arabic-side">
+                        - افتراض أو فكرة مقترحة للاختبار<br>
+                        - بيان دقيق وقابل للاختبار عن النتائج المتوقعة<br>
+                        - تتضمن عادةً اقتراح علاقة بين متغيرين:<br>
+                        - المتغير المستقل (ما يغيره الباحثون)<br>
+                        - المتغير التابع (ما يقيسه الباحثون)
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Step 5: Choose a Research Design (اختيار تصميم البحث)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Quantitative approaches use two major categories:<br>
+                        - Experimental design: requires random assignment to experimental and control groups<br>
+                        - Non-experimental designs: used to describe and explain phenomena<br>
+                        - Examples: examining relationships between variables, describing needs of specific populations
+                    </div>
+                    <div class="arabic-side">
+                        - الأساليب الكمية تستخدم فئتين رئيسيتين:<br>
+                        - التصميم التجريبي: يتطلب توزيعاً عشوائياً على مجموعات تجريبية وضابطة<br>
+                        - التصميمات غير التجريبية: تُستخدم لوصف وشرح الظواهر<br>
+                        - أمثلة: فحص العلاقات بين المتغيرات، وصف احتياجات مجموعات معينة
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Step 6: Obtain Informed Consent (الحصول على الموافقة المستنيرة)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Prior approval must be gained from institutional review board<br>
+                        - Purpose is to safeguard the rights of study participants<br>
+                        - Based on federal guidelines for protecting human subjects<br>
+                        - Ensures ethical conduct of research
+                    </div>
+                    <div class="arabic-side">
+                        - يجب الحصول على موافقة مسبقة من مجلس المراجعة المؤسسي<br>
+                        - الغرض هو حماية حقوق المشاركين في الدراسة<br>
+                        - تستند إلى الإرشادات الفيدرالية لحماية البشر<br>
+                        - تضمن السلوك الأخلاقي للبحث
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Step 7: Collect and Analyze Data (جمع وتحليل البيانات)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Value of data depends on care taken when measuring variables<br>
+                        - Instrument: tool for measuring variables (questionnaire, interview guide)<br>
+                        - Reliability: how consistently an instrument measures a variable<br>
+                        - Test-retest reliability: similar results on separate occasions
+                    </div>
+                    <div class="arabic-side">
+                        - قيمة البيانات تعتمد على العناية عند قياس المتغيرات<br>
+                        - الأداة: أداة لقياس المتغيرات (استبيان، دليل مقابلة)<br>
+                        - الموثوقية: مدى اتساق أداة في قياس متغير<br>
+                        - موثوقية الاختبار-إعادة الاختبار: نتائج متشابهة في مناسبات منفصلة
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Methods of Collecting Data (طرق جمع البيانات)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Self-report: participants provide information about themselves<br>
+                        - Observation: researcher observes and records behaviors<br>
+                        - Physiologic assessment: measurement of biological indicators<br>
+                        - Review of written materials: analysis of health records, documents
+                    </div>
+                    <div class="arabic-side">
+                        - التقرير الذاتي: يقدم المشاركون معلومات عن أنفسهم<br>
+                        - الملاحظة: يلاحظ الباحث ويسجل السلوكيات<br>
+                        - التقييم الفسيولوجي: قياس المؤشرات البيولوجية<br>
+                        - مراجعة المواد المكتوبة: تحليل السجلات الصحية، الوثائق
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Methods of Analyzing Data (طرق تحليل البيانات)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Statistical procedures reduce large amounts of information<br>
+                        - Makes data interpretable and meaningful<br>
+                        - Considers major categories of analysis<br>
+                        - Helps identify patterns and relationships in data
+                    </div>
+                    <div class="arabic-side">
+                        - الإجراءات الإحصائية تقلل كميات كبيرة من المعلومات<br>
+                        - تجعل البيانات قابلة للتفسير وذات معنى<br>
+                        - تنظر في فئات التحليل الرئيسية<br>
+                        - تساعد في تحديد الأنماط والعلاقات في البيانات
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Step 8: Interpret Results (تفسير النتائج)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Explanation of findings flows from research plan<br>
+                        - Findings must be logical conclusions based on:<br>
+                        - Literature review<br>
+                        - Conceptual framework<br>
+                        - Research question<br>
+                        - Methodology
+                    </div>
+                    <div class="arabic-side">
+                        - تفسير النتائج ينبع من خطة البحث<br>
+                        - يجب أن تكون النتائج استنتاجات منطقية تستند إلى:<br>
+                        - مراجعة الأدبيات<br>
+                        - الإطار المفاهيمي<br>
+                        - سؤال البحث<br>
+                        - المنهجية
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Step 9: Communicate Findings (توصيل النتائج)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Findings need to be shared with other nurses<br>
+                        - Regardless of study outcomes (positive or negative)<br>
+                        - All findings contribute to nursing knowledge and practice<br>
+                        - Dissemination is essential for advancing the profession
+                    </div>
+                    <div class="arabic-side">
+                        - يجب مشاركة النتائج مع الممرضين الآخرين<br>
+                        - بغض النظر عن نتائج الدراسة (إيجابية أو سلبية)<br>
+                        - جميع النتائج تساهم في المعرفة والممارسة التمريضية<br>
+                        - النشر ضروري لتقدم المهنة
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="concept-slide numbered-section">
+            <h2>Formulating the Research Problem (صياغة مشكلة البحث)</h2>
+            
+            <div class="numbered-item">
+                <h3>Importance of Problem Formulation (أهمية صياغة المشكلة)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - First and most crucial step in research process<br>
+                        - Main function is to decide what you want to find out<br>
+                        - The way you formulate a problem determines almost every step that follows<br>
+                        - Sets the direction for the entire study
+                    </div>
+                    <div class="arabic-side">
+                        - أول وأهم خطوة في عملية البحث<br>
+                        - الوظيفة الرئيسية هي تحديد ما تريد اكتشافه<br>
+                        - طريقة صياغتك للمشكلة تحدد كل خطوة تالية تقريباً<br>
+                        - تحدد اتجاه الدراسة بأكملها
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Research Problem Considerations (اعتبارات مشكلة البحث)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Ethical Issues: familiarity with ethical guidelines<br>
+                        - Significance to nursing: benefits to clients/professionals<br>
+                        - Personal Motivation: interest in the problem<br>
+                        - Magnitude: manageable within time and resources<br>
+                        - Level of expertise: adequate knowledge for the task<br>
+                        - Relevance: adds to existing body of knowledge<br>
+                        - Availability of data: ensure data are accessible
+                    </div>
+                    <div class="arabic-side">
+                        - القضايا الأخلاقية: الإلمام بالإرشادات الأخلاقية<br>
+                        - الأهمية للتمريض: الفوائد للعملاء/المهنيين<br>
+                        - الدافع الشخصي: الاهتمام بالمشكلة<br>
+                        - الحجم: قابل للإدارة ضمن الوقت والموارد<br>
+                        - مستوى الخبرة: معرفة كافية للمهمة<br>
+                        - الصلة: يضيف إلى جسم المعرفة الحالي<br>
+                        - توفر البيانات: ضمان إمكانية الوصول إلى البيانات
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Problem Statement Criteria (معايير بيان المشكلة)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Written in interrogative sentence form<br>
+                        - Includes the population<br>
+                        - Includes the variables<br>
+                        - Is empirically testable<br>
+                        - Clear and concise<br>
+                        - Specifies the relationship between variables
+                    </div>
+                    <div class="arabic-side">
+                        - مكتوب في شكل جملة استفهامية<br>
+                        - يشمل السكان<br>
+                        - يشمل المتغيرات<br>
+                        - قابل للاختبار تجريبياً<br>
+                        - واضح وموجز<br>
+                        - يحدد العلاقة بين المتغيرات
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="concept-slide numbered-section">
+            <h2>Sources of Nursing Research Problems (مصادر مشاكل البحث التمريضي)</h2>
+            
+            <div class="numbered-item">
+                <h3>Literature Sources (مصادر الأدبيات)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Published and unpublished materials<br>
+                        - Dissertations<br>
+                        - Suggestions from articles and books<br>
+                        - Conferences and conversations<br>
+                        - Gaps in existing knowledge
+                    </div>
+                    <div class="arabic-side">
+                        - المواد المنشورة وغير المنشورة<br>
+                        - الرسائل الجامعية<br>
+                        - اقتراحات من المقالات والكتب<br>
+                        - المؤتمرات والمحادثات<br>
+                        - الفجوات في المعرفة الحالية
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Personal Experience (الخبرة الشخصية)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Nurses' everyday experience is a rich source of ideas<br>
+                        - Clinical observations and practice challenges<br>
+                        - Patient care situations that need improvement<br>
+                        - Example: patient food preferences and complaints
+                    </div>
+                    <div class="arabic-side">
+                        - الخبرة اليومية للممرضين مصدر غني للأفكار<br>
+                        - الملاحظات السريرية وتحديات الممارسة<br>
+                        - حالات رعاية المرضى التي تحتاج إلى تحسين<br>
+                        - مثال: تفضيلات المرضى الغذائية وشكاواهم
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Existing Theories (النظريات الحالية)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Nurses use theories from other disciplines<br>
+                        - Testing existing theories is needed in nursing<br>
+                        - Theories provide frameworks for understanding phenomena<br>
+                        - Can be adapted or applied to nursing contexts
+                    </div>
+                    <div class="arabic-side">
+                        - تستخدم الممرضات نظريات من تخصصات أخرى<br>
+                        - اختبار النظريات الحالية مطلوب في التمريض<br>
+                        - النظريات توفر أطراً لفهم الظواهر<br>
+                        - يمكن تكييفها أو تطبيقها في سياقات التمريض
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Previous Research (البحث السابق)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Replication studies with different subjects/settings<br>
+                        - Refinements to experimental treatments<br>
+                        - Identification of more appropriate outcome measures<br>
+                        - Building on previous findings
+                    </div>
+                    <div class="arabic-side">
+                        - دراسات التكرار مع موضوعات/إعدادات مختلفة<br>
+                        - تحسينات على العلاجات التجريبية<br>
+                        - تحديد مقاييس النتائج الأكثر ملاءمة<br>
+                        - البناء على النتائج السابقة
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="concept-slide numbered-section">
+            <h2>Differences Between Problem & Purpose (الفرق بين المشكلة والغرض)</h2>
+            
+            <div class="numbered-item">
+                <h3>Problem Statement (بيان المشكلة)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Contains what will be examined by the researcher<br>
+                        - The content of the study<br>
+                        - Focuses on the "what" of the research<br>
+                        - Example: Effect of using hand washing techniques and incidence of infection
+                    </div>
+                    <div class="arabic-side">
+                        - يحتوي على ما سيفحصه الباحث<br>
+                        - محتوى الدراسة<br>
+                        - يركز على "ماذا" في البحث<br>
+                        - مثال: تأثير استخدام تقنيات غسل اليدين وحدوث العدوى
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Purpose Statement (بيان الغرض)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Contains why the study will be conducted<br>
+                        - The aim or objective of the research<br>
+                        - Focuses on the "why" of the research<br>
+                        - Example: To evaluate the effect of using hand washing techniques
+                    </div>
+                    <div class="arabic-side">
+                        - يحتوي على لماذا ستجرى الدراسة<br>
+                        - الهدف أو الغرض من البحث<br>
+                        - يركز على "لماذا" في البحث<br>
+                        - مثال: لتقييم تأثير استخدام تقنيات غسل اليدين
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Formats for Problem Statements (صيغ بيانات المشكلة)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Correlational Format: "Is there a correlation between X and Y?"<br>
+                        - Comparative Format: "Is there a difference in Y between people with X and those without X?"<br>
+                        - Example: "Is there a correlation between anxiety and examination scores?"<br>
+                        - Example: "Is there a difference in readiness to learn between patients with high anxiety and those without?"
+                    </div>
+                    <div class="arabic-side">
+                        - صيغة الارتباط: "هل هناك ارتباط بين X و Y؟"<br>
+                        - صيغة المقارنة: "هل هناك فرق في Y بين الأشخاص الذين لديهم X والذين ليس لديهم X؟"<br>
+                        - مثال: "هل هناك ارتباط بين القلق ودرجات الاختبار؟"<br>
+                        - مثال: "هل هناك فرق في الاستعداد للتعلم بين المرضى الذين لديهم قلق عالٍ والذين ليس لديهم؟"
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 2: Flashcards -->
+    <div id="page2" class="page">
+        <h1>🎴 Flashcards - البطاقات التعليمية</h1>
+        
+        <div class="flashcard-section">
+            <div class="flashcard" id="flashcard" onclick="flipCard()">
+                <div class="flashcard-inner">
+                    <div class="flashcard-front">
+                        <h2 id="card-front-text">Research Process</h2>
+                    </div>
+                    <div class="flashcard-back">
+                        <!-- Will be filled dynamically -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flashcard-counter">
+                <span id="current-card">1</span> / <span id="total-cards">30</span>
+            </div>
+            
+            <div class="flashcard-controls">
+                <button onclick="prevCard()">⏮️ Previous - السابق</button>
+                <button onclick="flipCard()">🔄 Flip - اقلب</button>
+                <button onclick="speakFlashcard()" class="speak-flashcard-btn">🔊 Pronounce - انطق</button>
+                <button onclick="nextCard()">Next - التالي ⏭️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 3: Question Bank -->
+    <div id="page3" class="page">
+        <h1>❓ Question Bank - بنك الأسئلة</h1>
+        
+        <div class="question-card numbered-section">
+            <div class="numbered-item">
+                <h3>What is the most important step in the research process?</h3>
+                <h4>ما هي أهم خطوة في عملية البحث؟</h4>
+                
+                <div class="options">
+                    <div class="option" onclick="checkAnswer(this, false)">A) Formulating hypothesis - صياغة الفرضية</div>
+                    <div class="option" onclick="checkAnswer(this, true)">B) Identifying the problem - تحديد المشكلة</div>
+                    <div class="option" onclick="checkAnswer(this, false)">C) Collecting data - جمع البيانات</div>
+                    <div class="option" onclick="checkAnswer(this, false)">D) Analyzing results - تحليل النتائج</div>
+                </div>
+                
+                <div class="explanation" style="display:none;">
+                    <h4>✅ Correct Answer: B) Identifying the problem</h4>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            - Identifying the problem is the most important step<br>
+                            - It determines the direction of the entire study<br>
+                            - All other steps depend on a clear problem statement
+                        </div>
+                        <div class="arabic-side">
+                            - تحديد المشكلة هو أهم خطوة<br>
+                            - يحدد اتجاه الدراسة بأكملها<br>
+                            - جميع الخطوات الأخرى تعتمد على بيان مشكلة واضح
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>What is the difference between problem and purpose in research?</h3>
+                <h4>ما هو الفرق بين المشكلة والغرض في البحث؟</h4>
+                
+                <div class="options">
+                    <div class="option" onclick="checkAnswer(this, false)">A) They are the same thing - هما نفس الشيء</div>
+                    <div class="option" onclick="checkAnswer(this, true)">B) Problem addresses "what", purpose addresses "why" - المشكلة تتناول "ماذا"، الغرض يتناول "لماذا"</div>
+                    <div class="option" onclick="checkAnswer(this, false)">C) Problem addresses "why", purpose addresses "what" - المشكلة تتناول "لماذا"، الغرض يتناول "ماذا"</div>
+                    <div class="option" onclick="checkAnswer(this, false)">D) Problem is written first, purpose is written last - المشكلة تكتب أولاً، الغرض يكتب أخيراً</div>
+                </div>
+                
+                <div class="explanation" style="display:none;">
+                    <h4>✅ Correct Answer: B) Problem addresses "what", purpose addresses "why"</h4>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            - The problem statement addresses what will be studied<br>
+                            - The purpose statement explains why the study is being done<br>
+                            - Problem focuses on content, purpose focuses on justification
+                        </div>
+                        <div class="arabic-side">
+                            - بيان المشكلة يوضح ما سيتم دراسته<br>
+                            - بيان الغرض يوضح لماذا يتم إجراء الدراسة<br>
+                            - المشكلة تركز على المحتوى، الغرض يركز على التبرير
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Which of the following is NOT a source of nursing research problems?</h3>
+                <h4>أي مما يلي ليس مصدراً لمشاكل البحث التمريضي؟</h4>
+                
+                <div class="options">
+                    <div class="option" onclick="checkAnswer(this, false)">A) Literature sources - مصادر الأدبيات</div>
+                    <div class="option" onclick="checkAnswer(this, false)">B) Personal experience - الخبرة الشخصية</div>
+                    <div class="option" onclick="checkAnswer(this, true)">C) Random selection - الاختيار العشوائي</div>
+                    <div class="option" onclick="checkAnswer(this, false)">D) Existing theories - النظريات الحالية</div>
+                </div>
+                
+                <div class="explanation" style="display:none;">
+                    <h4>✅ Correct Answer: C) Random selection</h4>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            - Random selection is a sampling method, not a source of research problems<br>
+                            - Sources include literature, experience, theories, and previous research<br>
+                            - Random selection is used after a problem has been identified
+                        </div>
+                        <div class="arabic-side">
+                            - الاختيار العشوائي هو طريقة أخذ عينات، وليس مصدراً لمشاكل البحث<br>
+                            - المصادر تشمل الأدبيات، الخبرة، النظريات، والبحث السابق<br>
+                            - الاختيار العشوائي يستخدم بعد تحديد المشكلة
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>What is the purpose of a literature review in research?</h3>
+                <h4>ما هو الغرض من مراجعة الأدبيات في البحث؟</h4>
+                
+                <div class="options">
+                    <div class="option" onclick="checkAnswer(this, false)">A) To prove the researcher's hypothesis - لإثبات فرضية الباحث</div>
+                    <div class="option" onclick="checkAnswer(this, false)">B) To find statistics to support the study - للعثور على إحصائيات لدعم الدراسة</div>
+                    <div class="option" onclick="checkAnswer(this, true)">C) To narrow the focus and increase depth of knowledge - لتضييق التركيز وزيادة عمق المعرفة</div>
+                    <div class="option" onclick="checkAnswer(this, false)">D) To identify researchers who can help with the study - لتحديد الباحثين الذين يمكنهم المساعدة في الدراسة</div>
+                </div>
+                
+                <div class="explanation" style="display:none;">
+                    <h4>✅ Correct Answer: C) To narrow the focus and increase depth of knowledge</h4>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            - The goal of literature review is to narrow the focus<br>
+                            - It increases depth of knowledge on the topic<br>
+                            - Helps identify gaps in existing research
+                        </div>
+                        <div class="arabic-side">
+                            - هدف مراجعة الأدبيات هو تضييق التركيز<br>
+                            - تزيد من عمق المعرفة في الموضوع<br>
+                            - تساعد في تحديد الفجوات في البحث الحالي
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>What is a hypothesis in research?</h3>
+                <h4>ما هي الفرضية في البحث؟</h4>
+                
+                <div class="options">
+                    <div class="option" onclick="checkAnswer(this, false)">A) The research question - سؤال البحث</div>
+                    <div class="option" onclick="checkAnswer(this, false)">B) The conclusion of the study - نتيجة الدراسة</div>
+                    <div class="option" onclick="checkAnswer(this, true)">C) A testable prediction about the outcome - تنبؤ قابل للاختبار عن النتيجة</div>
+                    <div class="option" onclick="checkAnswer(this, false)">D) The methodology used - المنهجية المستخدمة</div>
+                </div>
+                
+                <div class="explanation" style="display:none;">
+                    <h4>✅ Correct Answer: C) A testable prediction about the outcome</h4>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            - A hypothesis is a testable prediction about the outcome<br>
+                            - It proposes a relationship between variables<br>
+                            - It is an assumption proposed for testing
+                        </div>
+                        <div class="arabic-side">
+                            - الفرضية هي تنبؤ قابل للاختبار عن النتيجة<br>
+                            - تقترح علاقة بين المتغيرات<br>
+                            - هي افتراض مقترح للاختبار
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>What is the difference between experimental and non-experimental research designs?</h3>
+                <h4>ما هو الفرق بين التصميمات التجريبية وغير التجريبية في البحث؟</h4>
+                
+                <div class="options">
+                    <div class="option" onclick="checkAnswer(this, false)">A) Experimental designs are more expensive - التصميمات التجريبية أكثر تكلفة</div>
+                    <div class="option" onclick="checkAnswer(this, true)">B) Experimental designs require random assignment to groups - التصميمات التجريبية تتطلب توزيعاً عشوائياً على المجموعات</div>
+                    <div class="option" onclick="checkAnswer(this, false)">C) Non-experimental designs are only used in nursing - التصميمات غير التجريبية تستخدم فقط في التمريض</div>
+                    <div class="option" onclick="checkAnswer(this, false)">D) Experimental designs are always quantitative - التصميمات التجريبية دائماً كمية</div>
+                </div>
+                
+                <div class="explanation" style="display:none;">
+                    <h4>✅ Correct Answer: B) Experimental designs require random assignment to groups</h4>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            - Experimental designs require random assignment to experimental and control groups<br>
+                            - Non-experimental designs describe and explain phenomena without manipulation<br>
+                            - Randomization is the key difference between the two approaches
+                        </div>
+                        <div class="arabic-side">
+                            - التصميمات التجريبية تتطلب توزيعاً عشوائياً على المجموعات التجريبية والضابطة<br>
+                            - التصميمات غير التجريضة تصف وتشرح الظواهر دون تلاعب<br>
+                            - العشوائية هي الفرق الرئيسي بين النهجين
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>What is informed consent in research?</h3>
+                <h4>ما هي الموافقة المستنيرة في البحث؟</h4>
+                
+                <div class="options">
+                    <div class="option" onclick="checkAnswer(this, false)">A) Agreement to participate without knowing details - موافقة على المشاركة دون معرفة التفاصيل</div>
+                    <div class="option" onclick="checkAnswer(this, false)">B) Permission from the researcher only - إذن من الباحث فقط</div>
+                    <div class="option" onclick="checkAnswer(this, true)">C) Voluntary agreement to participate after receiving full information - موافقة طوعية على المشاركة بعد تلقي معلومات كاملة</div>
+                    <div class="option" onclick="checkAnswer(this, false)">D) A requirement only for medical research - متطلب فقط للبحث الطبي</div>
+                </div>
+                
+                <div class="explanation" style="display:none;">
+                    <h4>✅ Correct Answer: C) Voluntary agreement to participate after receiving full information</h4>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            - Informed consent is voluntary agreement after receiving full information<br>
+                            - It safeguards the rights of study participants<br>
+                            - Requires approval from institutional review board
+                        </div>
+                        <div class="arabic-side">
+                            - الموافقة المستنيرة هي موافقة طوعية بعد تلقي معلومات كاملة<br>
+                            - تحمي حقوق المشاركين في الدراسة<br>
+                            - تتطلب موافقة من مجلس المراجعة المؤسسي
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>What is reliability in research measurement?</h3>
+                <h4>ما هي الموثوقية في القياس البحثي؟</h4>
+                
+                <div class="options">
+                    <div class="option" onclick="checkAnswer(this, false)">A) The accuracy of the measurement - دقة القياس</div>
+                    <div class="option" onclick="checkAnswer(this, true)">B) The consistency of the measurement - اتساق القياس</div>
+                    <div class="option" onclick="checkAnswer(this, false)">C) The validity of the measurement - صحة القياس</div>
+                    <div class="option" onclick="checkAnswer(this, false)">D) The cost of the measurement - تكلفة القياس</div>
+                </div>
+                
+                <div class="explanation" style="display:none;">
+                    <h4>✅ Correct Answer: B) The consistency of the measurement</h4>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            - Reliability refers to how consistently an instrument measures a variable<br>
+                            - Test-retest reliability ensures similar results on separate occasions<br>
+                            - It is about consistency, not necessarily accuracy
+                        </div>
+                        <div class="arabic-side">
+                            - الموثوقية تشير إلى مدى اتساق أداة في قياس متغير<br>
+                            - موثوقية الاختبار-إعادة الاختبار تضمن نتائج متشابهة في مناسبات منفصلة<br>
+                            - تتعلق بالاتساق، وليس بالضرورة الدقة
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Which of the following is NOT a method of collecting data in research?</h3>
+                <h4>أي مما يلي ليس طريقة لجمع البيانات في البحث؟</h4>
+                
+                <div class="options">
+                    <div class="option" onclick="checkAnswer(this, false)">A) Self-report - التقرير الذاتي</div>
+                    <div class="option" onclick="checkAnswer(this, false)">B) Observation - الملاحظة</div>
+                    <div class="option" onclick="checkAnswer(this, true)">C) Randomization - العشوائية</div>
+                    <div class="option" onclick="checkAnswer(this, false)">D) Physiologic assessment - التقييم الفسيولوجي</div>
+                </div>
+                
+                <div class="explanation" style="display:none;">
+                    <h4>✅ Correct Answer: C) Randomization</h4>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            - Randomization is a method for assigning subjects to groups<br>
+                            - It is not a method of collecting data<br>
+                            - Data collection methods include self-report, observation, and physiologic assessment
+                        </div>
+                        <div class="arabic-side">
+                            - العشوائية هي طريقة لتوزيع المشاركين على المجموعات<br>
+                            - ليست طريقة لجمع البيانات<br>
+                            - طرق جمع البيانات تشمل التقرير الذاتي والملاحظة والتقييم الفسيولوجي
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>What is the purpose of interpreting results in research?</h3>
+                <h4>ما هو الغرض من تفسير النتائج في البحث؟</h4>
+                
+                <div class="options">
+                    <div class="option" onclick="checkAnswer(this, false)">A) To prove the hypothesis was correct - لإثبات أن الفرضية كانت صحيحة</div>
+                    <div class="option" onclick="checkAnswer(this, false)">B) To make the results look better - لجعل النتائج تبدو أفضل</div>
+                    <div class="option" onclick="checkAnswer(this, true)">C) To explain the findings based on the research plan - لشرح النتائج بناءً على خطة البحث</div>
+                    <div class="option" onclick="checkAnswer(this, false)">A) To identify statistical errors - لتحديد الأخطاء الإحصائية</div>
+                </div>
+                
+                <div class="explanation" style="display:none;">
+                    <h4>✅ Correct Answer: C) To explain the findings based on the research plan</h4>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            - Interpreting results explains findings based on the research plan<br>
+                            - Findings must be logical conclusions based on literature, framework, question, and methodology<br>
+                            - It's not about proving the hypothesis but explaining what was found
+                        </div>
+                        <div class="arabic-side">
+                            - تفسير النتائج يشرح النتائج بناءً على خطة البحث<br>
+                            - يجب أن تكون النتائج استنتاجات منطقية تستند إلى الأدبيات والإطار والسؤال والمنهجية<br>
+                            - ليس الأمر يتعلق بإثبات الفرضية بل بشرح ما تم العثور عليه
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 4: Exam Tricks -->
+    <div id="page4" class="page">
+        <h1>💡 Exam Tricks - تريكات الامتحان</h1>
+        
+        <div class="trick-card numbered-section">
+            <div class="numbered-item">
+                <h3>Q1 Analysis - تحليل السؤال الأول</h3>
+                <h4>What is the most important step in the research process?</h4>
+                
+                <div class="trick-explanation">
+                    <h4>🔍 How to solve?</h4>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            <strong>Keywords:</strong> "most important step"<br>
+                            <strong>Why correct:</strong> The lecture explicitly states "The most important step in the research process is to clearly identify the problem"<br>
+                            <strong>Elimination strategy:</strong> While all steps are important, identifying the problem is foundational and determines all subsequent steps
+                        </div>
+                        <div class="arabic-side">
+                            <strong>الكلمات المفتاحية:</strong> "أهم خطوة"<br>
+                            <strong>لماذا صحيح:</strong> المحاضرة تنص بوضوح على "أهم خطوة في عملية البحث هي تحديد المشكلة بوضوح"<br>
+                            <strong>استراتيجية الحذف:</strong> بينما جميع الخطوات مهمة، تحديد المشكلة هو أساسي ويحدد جميع الخطوات اللاحقة
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Q2 Analysis - تحليل السؤال الثاني</h3>
+                <h4>What is the difference between problem and purpose in research?</h4>
+                
+                <div class="trick-explanation">
+                    <h4>🔍 How to solve?</h4>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            <strong>Keywords:</strong> "difference", "problem", "purpose"<br>
+                            <strong>Why correct:</strong> The lecture clearly distinguishes between problem (what will be studied) and purpose (why the study is being done)<br>
+                            <strong>Memory trick:</strong> Problem = What, Purpose = Why
+                        </div>
+                        <div class="arabic-side">
+                            <strong>الكلمات المفتاحية:</strong> "الفرق"، "المشكلة"، "الغرض"<br>
+                            <strong>لماذا صحيح:</strong> المحاضرة تميز بوضوح بين المشكلة (ماذا سيتم دراسته) والغرض (لماذا يتم إجراء الدراسة)<br>
+                            <strong>حيلة ذاكرة:</strong> المشكلة = ماذا، الغرض = لماذا
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Q3 Analysis - تحليل السؤال الثالث</h3>
+                <h4>Which of the following is NOT a source of nursing research problems?</h4>
+                
+                <div class="trick-explanation">
+                    <h4>🔍 How to solve?</h4>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            <strong>Keywords:</strong> "NOT a source"<br>
+                            <strong>Why correct:</strong> The lecture lists four sources: literature, personal experience, existing theories, and previous research<br>
+                            <strong>Elimination strategy:</strong> Random selection is a sampling method, not a source of research problems
+                        </div>
+                        <div class="arabic-side">
+                            <strong>الكلمات المفتاحية:</strong> "ليس مصدراً"<br>
+                            <strong>لماذا صحيح:</strong> المحاضرة تدرج أربعة مصادر: الأدبيات، الخبرة الشخصية، النظريات الحالية، والبحث السابق<br>
+                            <strong>استراتيجية الحذف:</strong> الاختيار العشوائي هو طريقة أخذ عينات، وليس مصدراً لمشاكل البحث
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Q4 Analysis - تحليل السؤال الرابع</h3>
+                <h4>What is the purpose of a literature review in research?</h4>
+                
+                <div class="trick-explanation">
+                    <h4>🔍 How to solve?</h4>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            <strong>Keywords:</strong> "purpose", "literature review"<br>
+                            <strong>Why correct:</strong> The lecture states "The goal of this phase is to narrow the focus and increase depth of knowledge"<br>
+                            <strong>Common misconception:</strong> Literature review is not to prove your hypothesis but to understand what's already known
+                        </div>
+                        <div class="arabic-side">
+                            <strong>الكلمات المفتاحية:</strong> "الغرض"، "مراجعة الأدبيات"<br>
+                            <strong>لماذا صحيح:</strong> المحاضرة تنص على "هدف هذه المرحلة هو تضييق التركيز وزيادة عمق المعرفة"<br>
+                            <strong>مفهوم خاطئ شائع:</strong> مراجعة الأدبيات ليست لإثبات فرضيتك بل لفهم ما هو معروف بالفعل
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Q5 Analysis - تحليل السؤال الخامس</h3>
+                <h4>What is a hypothesis in research?</h4>
+                
+                <div class="trick-explanation">
+                    <h4>🔍 How to solve?</h4>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            <strong>Keywords:</strong> "hypothesis"<br>
+                            <strong>Why correct:</strong> The lecture defines hypothesis as "a precise, testable statement of what the researchers predict will be outcome of the study"<br>
+                            <strong>Memory trick:</strong> Hypothesis = Testable Prediction
+                        </div>
+                        <div class="arabic-side">
+                            <strong>الكلمات المفتاحية:</strong> "الفرضية"<br>
+                            <strong>لماذا صحيح:</strong> المحاضرة تعرف الفرضية بأنها "بيان دقيق وقابل للاختبار عما يتنبأ الباحثون أنه سيكون نتيجة الدراسة"<br>
+                            <strong>حيلة ذاكرة:</strong> الفرضية = تنبؤ قابل للاختبار
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="keywords-master-box">
+                <h2>🔑 Answer Keys - مفاتيح الحل</h2>
+                <p style="text-align:center; font-size:1.3rem; margin-bottom:2rem;">
+                    <strong>شفت الكلمة دي؟ = الإجابة كذا</strong>
+                </p>
+                
+                <div class="keyword-grid">
+                    <div class="keyword-item">
+                        <div class="keyword-header">
+                            <span class="keyword-icon">🔴</span>
+                            <h4>Most important / First / Crucial</h4>
+                        </div>
+                        <div class="dual-text-row">
+                            <div class="english-side">→ Answer = Identify the problem</div>
+                            <div class="arabic-side">→ الإجابة = تحديد المشكلة</div>
+                        </div>
+                    </div>
+                    
+                    <div class="keyword-item">
+                        <div class="keyword-header">
+                            <span class="keyword-icon">🔵</span>
+                            <h4>Problem vs Purpose</h4>
+                        </div>
+                        <div class="dual-text-row">
+                            <div class="english-side">→ Problem = What, Purpose = Why</div>
+                            <div class="arabic-side">→ المشكلة = ماذا، الغرض = لماذا</div>
+                        </div>
+                    </div>
+                    
+                    <div class="keyword-item">
+                        <div class="keyword-header">
+                            <span class="keyword-icon">🟢</span>
+                            <h4>Sources of research problems</h4>
+                        </div>
+                        <div class="dual-text-row">
+                            <div class="english-side">→ Literature, Experience, Theories, Previous research</div>
+                            <div class="arabic-side">→ الأدبيات، الخبرة، النظريات، البحث السابق</div>
+                        </div>
+                    </div>
+                    
+                    <div class="keyword-item">
+                        <div class="keyword-header">
+                            <span class="keyword-icon">🟡</span>
+                            <h4>Literature review purpose</h4>
+                        </div>
+                        <div class="dual-text-row">
+                            <div class="english-side">→ Narrow focus, Increase knowledge</div>
+                            <div class="arabic-side">→ تضييق التركيز، زيادة المعرفة</div>
+                        </div>
+                    </div>
+                    
+                    <div class="keyword-item">
+                        <div class="keyword-header">
+                            <span class="keyword-icon">🟣</span>
+                            <h4>Hypothesis</h4>
+                        </div>
+                        <div class="dual-text-row">
+                            <div class="english-side">→ Testable prediction about outcome</div>
+                            <div class="arabic-side">→ تنبؤ قابل للاختبار عن النتيجة</div>
+                        </div>
+                    </div>
+                    
+                    <div class="keyword-item">
+                        <div class="keyword-header">
+                            <span class="keyword-icon">🟠</span>
+                            <h4>Experimental vs Non-experimental</h4>
+                        </div>
+                        <div class="dual-text-row">
+                            <div class="english-side">→ Experimental = Random assignment</div>
+                            <div class="arabic-side">→ التجريبي = التوزيع العشوائي</div>
+                        </div>
+                    </div>
+                    
+                    <div class="keyword-item">
+                        <div class="keyword-header">
+                            <span class="keyword-icon">⚫</span>
+                            <h4>Informed consent</h4>
+                        </div>
+                        <div class="dual-text-row">
+                            <div class="english-side">→ Voluntary agreement with full information</div>
+                            <div class="arabic-side">→ موافقة طوعية مع معلومات كاملة</div>
+                        </div>
+                    </div>
+                    
+                    <div class="keyword-item">
+                        <div class="keyword-header">
+                            <span class="keyword-icon">⚪</span>
+                            <h4>Reliability</h4>
+                        </div>
+                        <div class="dual-text-row">
+                            <div class="english-side">→ Consistency of measurement</div>
+                            <div class="arabic-side">→ اتساق القياس</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 5: Final Review -->
+    <div id="page5" class="page">
+        <h1>📝 Final Review - المراجعة النهائية</h1>
+        
+        <div class="concept-slide numbered-section">
+            <h2>Research Process Overview (نظرة عامة على عملية البحث)</h2>
+            
+            <div class="numbered-item">
+                <h3>The Nine Steps of Research (التسع خطوات للبحث)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        1. Identify the Problem - Most important step<br>
+                        2. Determine the Purpose - Why the study is done<br>
+                        3. Review the Literature - Two phases: cursory and in-depth<br>
+                        4. Formulate Hypothesis - Testable prediction<br>
+                        5. Choose Research Design - Experimental or non-experimental<br>
+                        6. Obtain Informed Consent - Ethical requirement<br>
+                        7. Collect and Analyze Data - Various methods<br>
+                        8. Interpret Results - Based on research plan<br>
+                        9. Communicate Findings - Share with others
+                    </div>
+                    <div class="arabic-side">
+                        1. تحديد المشكلة - أهم خطوة<br>
+                        2. تحديد الغرض - لماذا تجرى الدراسة<br>
+                        3. مراجعة الأدبيات - مرحلتان: سريعة ومعمقة<br>
+                        4. صياغة الفرضية - تنبؤ قابل للاختبار<br>
+                        5. اختيار تصميم البحث - تجريبي أو غير تجريبي<br>
+                        6. الحصول على الموافقة المستنيرة - متطلب أخلاقي<br>
+                        7. جمع وتحليل البيانات - طرق مختلفة<br>
+                        8. تفسير النتائج - بناءً على خطة البحث<br>
+                        9. توصيل النتائج - مشاركتها مع الآخرين
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="concept-slide numbered-section">
+            <h2>Problem Formulation (صياغة المشكلة)</h2>
+            
+            <div class="numbered-item">
+                <h3>Key Considerations (اعتبارات رئيسية)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Ethical issues must be considered<br>
+                        - Significance to nursing profession<br>
+                        - Personal motivation and interest<br>
+                        - Manageable magnitude<br>
+                        - Adequate level of expertise<br>
+                        - Relevance to existing knowledge<br>
+                        - Availability of data
+                    </div>
+                    <div class="arabic-side">
+                        - يجب مراعاة القضايا الأخلاقية<br>
+                        - الأهمية لمهنة التمريض<br>
+                        - الدافع الشخصي والاهتمام<br>
+                        - حجم قابل للإدارة<br>
+                        - مستوى كافٍ من الخبرة<br>
+                        - الصلة بالمعرفة الحالية<br>
+                        - توفر البيانات
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Problem Statement Criteria (معايير بيان المشكلة)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Written in interrogative form<br>
+                        - Includes population and variables<br>
+                        - Empirically testable<br>
+                        - Clear and concise<br>
+                        - Specifies relationships between variables
+                    </div>
+                    <div class="arabic-side">
+                        - مكتوب في شكل استفهامي<br>
+                        - يشمل السكان والمتغيرات<br>
+                        - قابل للاختبار تجريبياً<br>
+                        - واضح وموجز<br>
+                        - يحدد العلاقات بين المتغيرات
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="concept-slide numbered-section">
+            <h2>Sources of Research Problems (مصادر مشاكل البحث)</h2>
+            
+            <div class="numbered-item">
+                <h3>Four Main Sources (أربعة مصادر رئيسية)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        1. Literature Sources - Published and unpublished materials<br>
+                        2. Personal Experience - Clinical observations and challenges<br>
+                        3. Existing Theories - Frameworks from nursing and other disciplines<br>
+                        4. Previous Research - Building on existing studies
+                    </div>
+                    <div class="arabic-side">
+                        1. مصادر الأدبيات - مواد منشورة وغير منشورة<br>
+                        2. الخبرة الشخصية - ملاحظات سريرية وتحديات<br>
+                        3. النظريات الحالية - أطر من التمريض والتخصصات الأخرى<br>
+                        4. البحث السابق - البناء على الدراسات الحالية
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="concept-slide numbered-section">
+            <h2>Problem vs Purpose (المشكلة مقابل الغرض)</h2>
+            
+            <div class="numbered-item">
+                <h3>Key Distinction (الفرق الرئيسي)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Problem addresses "what" will be studied<br>
+                        - Purpose addresses "why" the study is being done<br>
+                        - Problem focuses on content<br>
+                        - Purpose focuses on justification<br>
+                        - Both are essential for a complete research study
+                    </div>
+                    <div class="arabic-side">
+                        - المشكلة تتناول "ماذا" سيتم دراسته<br>
+                        - الغرض يتناول "لماذا" تجرى الدراسة<br>
+                        - المشكلة تركز على المحتوى<br>
+                        - الغرض يركز على التبرير<br>
+                        - كلاهما ضروري لدراسة بحثية كاملة
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Problem Statement Formats (صيغ بيان المشكلة)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Correlational Format: "Is there a correlation between X and Y?"<br>
+                        - Comparative Format: "Is there a difference in Y between people with X and those without X?"<br>
+                        - Both formats include variables and population
+                    </div>
+                    <div class="arabic-side">
+                        - صيغة الارتباط: "هل هناك ارتباط بين X و Y؟"<br>
+                        - صيغة المقارنة: "هل هناك فرق في Y بين الأشخاص الذين لديهم X والذين ليس لديهم X؟"<br>
+                        - كلا الصيغتين تشملان المتغيرات والسكان
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="concept-slide numbered-section">
+            <h2>Research Design Considerations (اعتبارات تصميم البحث)</h2>
+            
+            <div class="numbered-item">
+                <h3>Experimental Design (التصميم التجريبي)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Requires random assignment to groups<br>
+                        - Experimental group receives intervention<br>
+                        - Control group does not receive intervention<br>
+                        - Allows for determination of cause-and-effect relationships
+                    </div>
+                    <div class="arabic-side">
+                        - يتطلب توزيعاً عشوائياً على المجموعات<br>
+                        - المجموعة التجريبية تتلقى التدخل<br>
+                        - المجموعة الضابطة لا تتلقى التدخل<br>
+                        - يسمح بتحديد علاقات السبب والنتيجة
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Non-Experimental Design (التصميم غير التجريبي)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Describes and explains phenomena<br>
+                        - Examines relationships between variables<br>
+                        - Does not involve manipulation of variables<br>
+                        - Examples: correlational studies, descriptive studies
+                    </div>
+                    <div class="arabic-side">
+                        - يصف ويشرح الظواهر<br>
+                        - يفحص العلاقات بين المتغيرات<br>
+                        - لا يتضمن تلاعباً بالمتغيرات<br>
+                        - أمثلة: الدراسات الارتباطية، الدراسات الوصفية
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="concept-slide numbered-section">
+            <h2>Ethical Considerations (اعتبارات أخلاقية)</h2>
+            
+            <div class="numbered-item">
+                <h3>Informed Consent (الموافقة المستنيرة)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Voluntary agreement to participate<br>
+                        - After receiving full information about the study<br>
+                        - Protects participants' rights<br>
+                        - Requires approval from institutional review board
+                    </div>
+                    <div class="arabic-side">
+                        - موافقة طوعية على المشاركة<br>
+                        - بعد تلقي معلومات كاملة عن الدراسة<br>
+                        - تحمي حقوق المشاركين<br>
+                        - تتطلب موافقة من مجلس المراجعة المؤسسي
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h3>Data Collection and Analysis (جمع وتحليل البيانات)</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">
+                        - Methods: self-report, observation, physiologic assessment<br>
+                        - Reliability: consistency of measurement<br>
+                        - Statistical procedures reduce data to interpretable form<br>
+                        - Results must be interpreted based on research plan
+                    </div>
+                    <div class="arabic-side">
+                        - طرق: التقرير الذاتي، الملاحظة، التقييم الفسيولوجي<br>
+                        - الموثوقية: اتساق القياس<br>
+                        - الإجراءات الإحصائية تقلل البيانات إلى شكل قابل للتفسير<br>
+                        - يجب تفسير النتائج بناءً على خطة البحث
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 6: Key Comparisons -->
+    <div id="page6" class="page">
+        <h1>🔄 Key Comparisons - أهم المقارنات</h1>
+        
+        <div class="comparison-container numbered-section">
+            <div class="numbered-item">
+                <h2>Comparison 1</h2>
+                <h3>Problem vs Purpose (المشكلة مقابل الغرض)</h3>
+                
+                <div class="comparison-table">
+                    <div class="comparison-header">
+                        <div class="comparison-title-en">Problem</div>
+                        <div class="comparison-vs">VS</div>
+                        <div class="comparison-title-ar">Purpose</div>
+                    </div>
+                    
+                    <div class="comparison-row">
+                        <div class="comparison-cell-left">
+                            <h4>Definition:</h4>
+                            <p>What will be examined by the researcher</p>
+                        </div>
+                        <div class="comparison-cell-right">
+                            <h4>Definition:</h4>
+                            <p>Why the study is being done</p>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-row-ar">
+                        <div class="comparison-cell-left-ar">
+                            <h4>التعريف:</h4>
+                            <p>ما سيفحصه الباحث</p>
+                        </div>
+                        <div class="comparison-cell-right-ar">
+                            <h4>التعريف:</h4>
+                            <p>لماذا تجرى الدراسة</p>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-row">
+                        <div class="comparison-cell-left">
+                            <h4>Focus:</h4>
+                            <p>Content of the study</p>
+                        </div>
+                        <div class="comparison-cell-right">
+                            <h4>Focus:</h4>
+                            <p>Justification for the study</p>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-row-ar">
+                        <div class="comparison-cell-left-ar">
+                            <h4>التركيز:</h4>
+                            <p>محتوى الدراسة</p>
+                        </div>
+                        <div class="comparison-cell-right-ar">
+                            <h4>التركيز:</h4>
+                            <p>مبرر الدراسة</p>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-row">
+                        <div class="comparison-cell-left">
+                            <h4>Question:</h4>
+                            <p>What?</p>
+                        </div>
+                        <div class="comparison-cell-right">
+                            <h4>Question:</h4>
+                            <p>Why?</p>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-row-ar">
+                        <div class="comparison-cell-left-ar">
+                            <h4>السؤال:</h4>
+                            <p>ماذا؟</p>
+                        </div>
+                        <div class="comparison-cell-right-ar">
+                            <h4>السؤال:</h4>
+                            <p>لماذا؟</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h2>Comparison 2</h2>
+                <h3>Experimental vs Non-Experimental Design (التصميم التجريبي مقابل غير التجريبي)</h3>
+                
+                <div class="comparison-table">
+                    <div class="comparison-header">
+                        <div class="comparison-title-en">Experimental</div>
+                        <div class="comparison-vs">VS</div>
+                        <div class="comparison-title-ar">Non-Experimental</div>
+                    </div>
+                    
+                    <div class="comparison-row">
+                        <div class="comparison-cell-left">
+                            <h4>Key Feature:</h4>
+                            <p>Random assignment to groups</p>
+                        </div>
+                        <div class="comparison-cell-right">
+                            <h4>Key Feature:</h4>
+                            <p>No manipulation of variables</p>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-row-ar">
+                        <div class="comparison-cell-left-ar">
+                            <h4>الميزة الرئيسية:</h4>
+                            <p>التوزيع العشوائي على المجموعات</p>
+                        </div>
+                        <div class="comparison-cell-right-ar">
+                            <h4>الميزة الرئيسية:</h4>
+                            <p>لا يوجد تلاعب بالمتغيرات</p>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-row">
+                        <div class="comparison-cell-left">
+                            <h4>Groups:</h4>
+                            <p>Experimental and control groups</p>
+                        </div>
+                        <div class="comparison-cell-right">
+                            <h4>Groups:</h4>
+                            <p>Existing groups or no groups</p>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-row-ar">
+                        <div class="comparison-cell-left-ar">
+                            <h4>المجموعات:</h4>
+                            <p>مجموعات تجريبية وضابطة</p>
+                        </div>
+                        <div class="comparison-cell-right-ar">
+                            <h4>المجموعات:</h4>
+                            <p>مجموعات موجودة أو لا توجد مجموعات</p>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-row">
+                        <div class="comparison-cell-left">
+                            <h4>Purpose:</h4>
+                            <p>Determine cause-and-effect</p>
+                        </div>
+                        <div class="comparison-cell-right">
+                            <h4>Purpose:</h4>
+                            <p>Describe and explain phenomena</p>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-row-ar">
+                        <div class="comparison-cell-left-ar">
+                            <h4>الغرض:</h4>
+                            <p>تحديد السبب والنتيجة</p>
+                        </div>
+                        <div class="comparison-cell-right-ar">
+                            <h4>الغرض:</h4>
+                            <p>وصف وشرح الظواهر</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h2>Comparison 3</h2>
+                <h3>Primary vs Secondary Sources (المصادر الأولية مقابل الثانوية)</h3>
+                
+                <div class="comparison-table">
+                    <div class="comparison-header">
+                        <div class="comparison-title-en">Primary Sources</div>
+                        <div class="comparison-vs">VS</div>
+                        <div class="comparison-title-ar">Secondary Sources</div>
+                    </div>
+                    
+                    <div class="comparison-row">
+                        <div class="comparison-cell-left">
+                            <h4>Definition:</h4>
+                            <p>Publication in its original form</p>
+                        </div>
+                        <div class="comparison-cell-right">
+                            <h4>Definition:</h4>
+                            <p>One author writes about another's work</p>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-row-ar">
+                        <div class="comparison-cell-left-ar">
+                            <h4>التعريف:</h4>
+                            <p>منشور في شكله الأصلي</p>
+                        </div>
+                        <div class="comparison-cell-right-ar">
+                            <h4>التعريف:</h4>
+                            <p>مؤلف يكتب عن عمل مؤلف آخر</p>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-row">
+                        <div class="comparison-cell-left">
+                            <h4>Examples:</h4>
+                            <p>Original research articles</p>
+                        </div>
+                        <div class="comparison-cell-right">
+                            <h4>Examples:</h4>
+                            <p>Review articles, meta-analyses</p>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-row-ar">
+                        <div class="comparison-cell-left-ar">
+                            <h4>أمثلة:</h4>
+                            <p>مقالات البحث الأصلية</p>
+                        </div>
+                        <div class="comparison-cell-right-ar">
+                            <h4>أمثلة:</h4>
+                            <p>مقالات المراجعة، التحليلات التجميعية</p>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-row">
+                        <div class="comparison-cell-left">
+                            <h4>Value:</h4>
+                            <p>Direct source of information</p>
+                        </div>
+                        <div class="comparison-cell-right">
+                            <h4>Value:</h4>
+                            <p>Summary and analysis of information</p>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-row-ar">
+                        <div class="comparison-cell-left-ar">
+                            <h4>القيمة:</h4>
+                            <p>مصدر مباشر للمعلومات</p>
+                        </div>
+                        <div class="comparison-cell-right-ar">
+                            <h4>القيمة:</h4>
+                            <p>ملخص وتحليل للمعلومات</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <h2>Comparison 4</h2>
+                <h3>Reliability vs Validity (الموثوقية مقابل الصدق)</h3>
+                
+                <div class="comparison-table">
+                    <div class="comparison-header">
+                        <div class="comparison-title-en">Reliability</div>
+                        <div class="comparison-vs">VS</div>
+                        <div class="comparison-title-ar">Validity</div>
+                    </div>
+                    
+                    <div class="comparison-row">
+                        <div class="comparison-cell-left">
+                            <h4>Definition:</h4>
+                            <p>Consistency of measurement</p>
+                        </div>
+                        <div class="comparison-cell-right">
+                            <h4>Definition:</h4>
+                            <p>Accuracy of measurement</p>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-row-ar">
+                        <div class="comparison-cell-left-ar">
+                            <h4>التعريف:</h4>
+                            <p>اتساق القياس</p>
+                        </div>
+                        <div class="comparison-cell-right-ar">
+                            <h4>التعريف:</h4>
+                            <p>دقة القياس</p>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-row">
+                        <div class="comparison-cell-left">
+                            <h4>Question:</h4>
+                            <p>Does the instrument produce consistent results?</p>
+                        </div>
+                        <div class="comparison-cell-right">
+                            <h4>Question:</h4>
+                            <p>Does the instrument measure what it claims to measure?</p>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-row-ar">
+                        <div class="comparison-cell-left-ar">
+                            <h4>السؤال:</h4>
+                            <p>هل الأداة تنتج نتائج متسقة؟</p>
+                        </div>
+                        <div class="comparison-cell-right-ar">
+                            <h4>السؤال:</h4>
+                            <p>هل الأداة تقيس ما تدعي قياسه؟</p>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-row">
+                        <div class="comparison-cell-left">
+                            <h4>Example:</h4>
+                            <p>Test-retest reliability</p>
+                        </div>
+                        <div class="comparison-cell-right">
+                            <h4>Example:</h4>
+                            <p>Content validity, construct validity</p>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-row-ar">
+                        <div class="comparison-cell-left-ar">
+                            <h4>مثال:</h4>
+                            <p>موثوقية الاختبار-إعادة الاختبار</p>
+                        </div>
+                        <div class="comparison-cell-right-ar">
+                            <h4>مثال:</h4>
+                            <p>صدق المحتوى، صدق البناء</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 7: Audio Dictionary -->
+    <div id="page7" class="page">
+        <h1>🔊 Audio Dictionary - القاموس الصوتي</h1>
+        
+        <div class="numbered-section">
+            <div class="numbered-item">
+                <div class="glossary-item">
+                    <h3>Research Process</h3>
+                    <h4>عملية البحث</h4>
+                    <button class="speak-btn" onclick="speakText('Research Process')">🔊 Pronounce</button>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            Systematic investigation to establish facts and reach new conclusions
+                        </div>
+                        <div class="arabic-side">
+                            التحقيق المنهجي لإثبات الحقائق والوصول إلى استنتاجات جديدة
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="glossary-item">
+                    <h3>Problem Statement</h3>
+                    <h4>بيان المشكلة</h4>
+                    <button class="speak-btn" onclick="speakText('Problem Statement')">🔊 Pronounce</button>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            A clear, concise statement of what will be studied
+                        </div>
+                        <div class="arabic-side">
+                            بيان واضح وموجز لما سيتم دراسته
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="glossary-item">
+                    <h3>Purpose Statement</h3>
+                    <h4>بيان الغرض</h4>
+                    <button class="speak-btn" onclick="speakText('Purpose Statement')">🔊 Pronounce</button>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            A statement explaining why the study is being conducted
+                        </div>
+                        <div class="arabic-side">
+                            بيان يوضح لماذا يتم إجراء الدراسة
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="glossary-item">
+                    <h3>Literature Review</h3>
+                    <h4>مراجعة الأدبيات</h4>
+                    <button class="speak-btn" onclick="speakText('Literature Review')">🔊 Pronounce</button>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            A systematic examination of scholarly sources on a topic
+                        </div>
+                        <div class="arabic-side">
+                            فحص منهجي للمصادر الأكاديمية في موضوع معين
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="glossary-item">
+                    <h3>Hypothesis</h3>
+                    <h4>الفرضية</h4>
+                    <button class="speak-btn" onclick="speakText('Hypothesis')">🔊 Pronounce</button>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            A testable prediction about the relationship between variables
+                        </div>
+                        <div class="arabic-side">
+                            تنبؤ قابل للاختبار عن العلاقة بين المتغيرات
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="glossary-item">
+                    <h3>Experimental Design</h3>
+                    <h4>التصميم التجريبي</h4>
+                    <button class="speak-btn" onclick="speakText('Experimental Design')">🔊 Pronounce</button>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            Research design that involves manipulation of variables and random assignment
+                        </div>
+                        <div class="arabic-side">
+                            تصميم بحثي يتضمن تلاعباً بالمتغيرات والتوزيع العشوائي
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="glossary-item">
+                    <h3>Non-Experimental Design</h3>
+                    <h4>التصميم غير التجريبي</h4>
+                    <button class="speak-btn" onclick="speakText('Non-Experimental Design')">🔊 Pronounce</button>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            Research design that describes phenomena without manipulation
+                        </div>
+                        <div class="arabic-side">
+                            تصميم بحثي يصف الظواهر دون تلاعب
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="glossary-item">
+                    <h3>Informed Consent</h3>
+                    <h4>الموافقة المستنيرة</h4>
+                    <button class="speak-btn" onclick="speakText('Informed Consent')">🔊 Pronounce</button>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            Voluntary agreement to participate in research after receiving full information
+                        </div>
+                        <div class="arabic-side">
+                            موافقة طوعية على المشاركة في البحث بعد تلقي معلومات كاملة
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="glossary-item">
+                    <h3>Reliability</h3>
+                    <h4>الموثوقية</h4>
+                    <button class="speak-btn" onclick="speakText('Reliability')">🔊 Pronounce</button>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            The consistency of a measure when repeated
+                        </div>
+                        <div class="arabic-side">
+                            اتساق المقياس عند تكراره
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="glossary-item">
+                    <h3>Validity</h3>
+                    <h4>الصدق</h4>
+                    <button class="speak-btn" onclick="speakText('Validity')">🔊 Pronounce</button>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            The accuracy of a measure in what it intends to measure
+                        </div>
+                        <div class="arabic-side">
+                            دقة المقياس فيما يقيسه
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="glossary-item">
+                    <h3>Variable</h3>
+                    <h4>المتغير</h4>
+                    <button class="speak-btn" onclick="speakText('Variable')">🔊 Pronounce</button>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            A characteristic or attribute that can vary
+                        </div>
+                        <div class="arabic-side">
+                            سمة أو خاصية يمكن أن تختلف
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="glossary-item">
+                    <h3>Independent Variable</h3>
+                    <h4>المتغير المستقل</h4>
+                    <button class="speak-btn" onclick="speakText('Independent Variable')">🔊 Pronounce</button>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            The variable that is manipulated or changed by the researcher
+                        </div>
+                        <div class="arabic-side">
+                            المتغير الذي يتم التلاعب به أو تغييره من قبل الباحث
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="glossary-item">
+                    <h3>Dependent Variable</h3>
+                    <h4>المتغير التابع</h4>
+                    <button class="speak-btn" onclick="speakText('Dependent Variable')">🔊 Pronounce</button>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            The variable that is measured to see the effect of the independent variable
+                        </div>
+                        <div class="arabic-side">
+                            المتغير الذي يتم قياسه لرؤية تأثير المتغير المستقل
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="glossary-item">
+                    <h3>Randomization</h3>
+                    <h4>العشوائية</h4>
+                    <button class="speak-btn" onclick="speakText('Randomization')">🔊 Pronounce</button>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            Process of randomly assigning subjects to groups
+                        </div>
+                        <div class="arabic-side">
+                            عملية توزيع المشاركين عشوائياً على المجموعات
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="glossary-item">
+                    <h3>Primary Source</h3>
+                    <h4>المصدر الأولي</h4>
+                    <button class="speak-btn" onclick="speakText('Primary Source')">🔊 Pronounce</button>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            Original research or firsthand information
+                        </div>
+                        <div class="arabic-side">
+                            بحث أصلي أو معلومات مباشرة
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="glossary-item">
+                    <h3>Secondary Source</h3>
+                    <h4>المصدر الثانوي</h4>
+                    <button class="speak-btn" onclick="speakText('Secondary Source')">🔊 Pronounce</button>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            Information that discusses or interprets primary sources
+                        </div>
+                        <div class="arabic-side">
+                            معلومات تناقش أو تفسر المصادر الأولية
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="glossary-item">
+                    <h3>Correlational Format</h3>
+                    <h4>صيغة الارتباط</h4>
+                    <button class="speak-btn" onclick="speakText('Correlational Format')">🔊 Pronounce</button>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            A problem statement format that examines relationships between variables
+                        </div>
+                        <div class="arabic-side">
+                            صيغة بيان مشكلة تفحص العلاقات بين المتغيرات
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="glossary-item">
+                    <h3>Comparative Format</h3>
+                    <h4>صيغة المقارنة</h4>
+                    <button class="speak-btn" onclick="speakText('Comparative Format')">🔊 Pronounce</button>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            A problem statement format that compares groups or conditions
+                        </div>
+                        <div class="arabic-side">
+                            صيغة بيان مشكلة تقارن بين المجموعات أو الظروف
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 8: Important Numbers -->
+    <div id="page8" class="page">
+        <h1>🔢 Important Numbers - الأرقام المهمة</h1>
+        
+        <div class="numbered-section">
+            <div class="numbered-item">
+                <div class="number-card">
+                    <h3>Number of Steps in Research Process</h3>
+                    <h4>عدد خطوات عملية البحث</h4>
+                    <div class="number-highlight">9</div>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            1. Identify the Problem<br>
+                            2. Determine the Purpose<br>
+                            3. Review the Literature<br>
+                            4. Formulate Hypothesis<br>
+                            5. Choose Research Design<br>
+                            6. Obtain Informed Consent<br>
+                            7. Collect and Analyze Data<br>
+                            8. Interpret Results<br>
+                            9. Communicate Findings
+                        </div>
+                        <div class="arabic-side">
+                            1. تحديد المشكلة<br>
+                            2. تحديد الغرض<br>
+                            3. مراجعة الأدبيات<br>
+                            4. صياغة الفرضية<br>
+                            5. اختيار تصميم البحث<br>
+                            6. الحصول على الموافقة المستنيرة<br>
+                            7. جمع وتحليل البيانات<br>
+                            8. تفسير النتائج<br>
+                            9. توصيل النتائج
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="number-card">
+                    <h3>Number of Sources of Nursing Research Problems</h3>
+                    <h4>عدد مصادر مشاكل البحث التمريضي</h4>
+                    <div class="number-highlight">4</div>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            1. Literature Sources<br>
+                            2. Personal Experience<br>
+                            3. Existing Theories<br>
+                            4. Previous Research
+                        </div>
+                        <div class="arabic-side">
+                            1. مصادر الأدبيات<br>
+                            2. الخبرة الشخصية<br>
+                            3. النظريات الحالية<br>
+                            4. البحث السابق
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="number-card">
+                    <h3>Number of Phases in Literature Review</h3>
+                    <h4>عدد مراحل مراجعة الأدبيات</h4>
+                    <div class="number-highlight">2</div>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            1. First phase: cursory examination of available publications<br>
+                            2. Second phase: in-depth, critically evaluated search
+                        </div>
+                        <div class="arabic-side">
+                            1. المرحلة الأولى: فحص سريع للمنشورات المتاحة<br>
+                            2. المرحلة الثانية: بحث معمق ومقيم نقداً
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="number-card">
+                    <h3>Number of Groups in Experimental Design</h3>
+                    <h4>عدد المجموعات في التصميم التجريبي</h4>
+                    <div class="number-highlight">2</div>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            1. Experimental group (receives intervention)<br>
+                            2. Control group (does not receive intervention)
+                        </div>
+                        <div class="arabic-side">
+                            1. المجموعة التجريبية (تتلقى التدخل)<br>
+                            2. المجموعة الضابطة (لا تتلقى التدخل)
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="number-card">
+                    <h3>Number of Variables in a Basic Hypothesis</h3>
+                    <h4>عدد المتغيرات في فرضية أساسية</h4>
+                    <div class="number-highlight">2</div>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            1. Independent variable (what researchers change)<br>
+                            2. Dependent variable (what researchers measure)
+                        </div>
+                        <div class="arabic-side">
+                            1. المتغير المستقل (ما يغيره الباحثون)<br>
+                            2. المتغير التابع (ما يقيسه الباحثون)
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="number-card">
+                    <h3>Recommended Years for Current Literature</h3>
+                    <h4>السنوات الموصى بها للأدبيات الحالية</h4>
+                    <div class="number-highlight">5</div>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            Usually within the past 5 years<br>
+                            Ensures up-to-date and recent information
+                        </div>
+                        <div class="arabic-side">
+                            عادة خلال السنوات الخمس الماضية<br>
+                            تضمن معلومات حديثة ومحدثة
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="number-card">
+                    <h3>Number of Problem Statement Formats</h3>
+                    <h4>عدد صيغ بيان المشكلة</h4>
+                    <div class="number-highlight">2</div>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            1. Correlational Format: "Is there a correlation between X and Y?"<br>
+                            2. Comparative Format: "Is there a difference in Y between people with X and those without X?"
+                        </div>
+                        <div class="arabic-side">
+                            1. صيغة الارتباط: "هل هناك ارتباط بين X و Y؟"<br>
+                            2. صيغة المقارنة: "هل هناك فرق في Y بين الأشخاص الذين لديهم X والذين ليس لديهم X؟"
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="number-card">
+                    <h3>Number of Research Design Categories</h3>
+                    <h4>عدد فئات تصميم البحث</h4>
+                    <div class="number-highlight">2</div>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            1. Experimental design<br>
+                            2. Non-experimental design
+                        </div>
+                        <div class="arabic-side">
+                            1. التصميم التجريبي<br>
+                            2. التصميم غير التجريبي
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="number-card">
+                    <h3>Number of Data Collection Methods</h3>
+                    <h4>عدد طرق جمع البيانات</h4>
+                    <div class="number-highlight">3</div>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            1. Self-report<br>
+                            2. Observation<br>
+                            3. Physiologic assessment
+                        </div>
+                        <div class="arabic-side">
+                            1. التقرير الذاتي<br>
+                            2. الملاحظة<br>
+                            3. التقييم الفسيولوجي
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="numbered-item">
+                <div class="number-card">
+                    <h3>Number of Research Problem Considerations</h3>
+                    <h4>عدد اعتبارات مشكلة البحث</h4>
+                    <div class="number-highlight">7</div>
+                    <div class="dual-text-row">
+                        <div class="english-side">
+                            1. Ethical Issues<br>
+                            2. Significance to nursing<br>
+                            3. Personal Motivation<br>
+                            4. Magnitude<br>
+                            5. Level of expertise<br>
+                            6. Relevance<br>
+                            7. Availability of data
+                        </div>
+                        <div class="arabic-side">
+                            1. القضايا الأخلاقية<br>
+                            2. الأهمية للتمريض<br>
+                            3. الدافع الشخصي<br>
+                            4. الحجم<br>
+                            5. مستوى الخبرة<br>
+                            6. الصلة<br>
+                            7. توفر البيانات
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <h3 style="font-size:1.8rem; margin-bottom:1.5rem;">📞 تواصل معنا - Contact Us</h3>
+            
+            <div class="contact-links">
+                <a href="https://wa.me/201121833902" target="_blank" class="contact-item">
+                    <span class="contact-icon">📱</span>
+                    <span class="contact-text">WhatsApp - واتساب</span>
+                    <span class="contact-number">01121833902</span>
+                </a>
+                
+                <a href="tel:+201012575443" class="contact-item">
+                    <span class="contact-icon">📞</span>
+                    <span class="contact-text">Call - اتصال</span>
+                    <span class="contact-number">01012575443</span>
+                </a>
+                
+                <a href="https://www.facebook.com/share/1CjgYdbne7/" target="_blank" class="contact-item">
+                    <span class="contact-icon">👤</span>
+                    <span class="contact-text">Facebook - فيسبوك</span>
+                    <span class="contact-number">تابعنا</span>
+                </a>
+            </div>
+            
+            <div class="footer-dedication">
+                <div class="dedication-icon">🤲</div>
+                <h3>صدقة جارية</h3>
+                <p>
+                    اللهم اجعل هذا العمل في ميزان حسناتي<br>
+                    وصدقة جارية لعمتي رحمة الله عليها<br>
+                    ولجميع المسلمين والمسلمات<br>
+                    الأحياء منهم والأموات<br><br>
+                    
+                    <strong>اللهم اغفر لهم وارحمهم وعافهم واعف عنهم<br>
+                    وأكرم نزلهم ووسع مدخلهم<br>
+                    واغسلهم بالماء والثلج والبرد<br>
+                    ونقهم من الخطايا كما ينقى الثوب الأبيض من الدنس<br>
+                    وأبدلهم داراً خيراً من دارهم وأهلاً خيراً من أهلهم<br>
+                    وأدخلهم الجنة وأعذهم من عذاب القبر ومن عذاب النار<br>
+                    واجعل قبورهم روضة من رياض الجنة</strong><br><br>
+                    
+                    آمين يا رب العالمين 🤲
+                </p>
+            </div>
+            
+            <div class="footer-developer">
+                <p style="font-size:1.3rem; font-weight:700; margin-top:3rem;">
+                    Developed with ❤️ by <span style="background: linear-gradient(135deg, #FFD700, #FF6B6B); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Mohamed Salah</span>
+                </p>
+                <p style="font-size:1.1rem; margin-top:0.5rem; opacity:0.9;">
+                    © 2025 - All Rights Reserved
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Flashcards Data
+        const flashcardsData = [
+            {
+                front: "Research Process",
+                back: {
+                    term: "Research Process",
+                    translation: "عملية البحث",
+                    english: "- Systematic investigation<br>- Establishes facts<br>- Reaches new conclusions",
+                    arabic: "- تحقيق منهجي<br>- يثبت الحقائق<br>- يصل إلى استنتاجات جديدة"
+                }
+            },
+            {
+                front: "Problem Statement",
+                back: {
+                    term: "Problem Statement",
+                    translation: "بيان المشكلة",
+                    english: "- What will be studied<br>- Content of the study<br>- Clear and concise",
+                    arabic: "- ماذا سيتم دراسته<br>- محتوى الدراسة<br>- واضح وموجز"
+                }
+            },
+            {
+                front: "Purpose Statement",
+                back: {
+                    term: "Purpose Statement",
+                    translation: "بيان الغرض",
+                    english: "- Why study is done<br>- Justification for research<br>- Focuses on rationale",
+                    arabic: "- لماذا تجرى الدراسة<br>- مبرر البحث<br>- يركز على الأساس المنطقي"
+                }
+            },
+            {
+                front: "Literature Review",
+                back: {
+                    term: "Literature Review",
+                    translation: "مراجعة الأدبيات",
+                    english: "- Two phases: cursory and in-depth<br>- Narrows focus<br>- Increases knowledge",
+                    arabic: "- مرحلتان: سريعة ومعمقة<br>- تضيق التركيز<br>- تزيد المعرفة"
+                }
+            },
+            {
+                front: "Hypothesis",
+                back: {
+                    term: "Hypothesis",
+                    translation: "الفرضية",
+                    english: "- Testable prediction<br>- Proposes relationship between variables<br>- Assumption for testing",
+                    arabic: "- تنبؤ قابل للاختبار<br>- تقترح علاقة بين المتغيرات<br>- افتراض للاختبار"
+                }
+            },
+            {
+                front: "Experimental Design",
+                back: {
+                    term: "Experimental Design",
+                    translation: "التصميم التجريبي",
+                    english: "- Random assignment<br>- Experimental and control groups<br>- Determines cause-and-effect",
+                    arabic: "- توزيع عشوائي<br>- مجموعات تجريبية وضابطة<br>- يحدد السبب والنتيجة"
+                }
+            },
+            {
+                front: "Non-Experimental Design",
+                back: {
+                    term: "Non-Experimental Design",
+                    translation: "التصميم غير التجريبي",
+                    english: "- No manipulation<br>- Describes phenomena<br>- Examines relationships",
+                    arabic: "- لا يوجد تلاعب<br>- يصف الظواهر<br>- يفحص العلاقات"
+                }
+            },
+            {
+                front: "Informed Consent",
+                back: {
+                    term: "Informed Consent",
+                    translation: "الموافقة المستنيرة",
+                    english: "- Voluntary agreement<br>- Full information provided<br>- Protects participants",
+                    arabic: "- موافقة طوعية<br>- معلومات كاملة مقدمة<br>- تحمي المشاركين"
+                }
+            },
+            {
+                front: "Reliability",
+                back: {
+                    term: "Reliability",
+                    translation: "الموثوقية",
+                    english: "- Consistency of measurement<br>- Test-retest reliability<br>- Similar results over time",
+                    arabic: "- اتساق القياس<br>- موثوقية الاختبار-إعادة الاختبار<br>- نتائج متشابهة مع مرور الوقت"
+                }
+            },
+            {
+                front: "Data Collection Methods",
+                back: {
+                    term: "Data Collection Methods",
+                    translation: "طرق جمع البيانات",
+                    english: "- Self-report<br>- Observation<br>- Physiologic assessment",
+                    arabic: "- التقرير الذاتي<br>- الملاحظة<br>- التقييم الفسيولوجي"
+                }
+            },
+            {
+                front: "Interpret Results",
+                back: {
+                    term: "Interpret Results",
+                    translation: "تفسير النتائج",
+                    english: "- Based on research plan<br>- Logical conclusions<br>- Considers literature and methodology",
+                    arabic: "- بناءً على خطة البحث<br>- استنتاجات منطقية<br>- تنظر في الأدبيات والمنهجية"
+                }
+            },
+            {
+                front: "Communicate Findings",
+                back: {
+                    term: "Communicate Findings",
+                    translation: "توصيل النتائج",
+                    english: "- Share with other nurses<br>- Regardless of outcomes<br>- Contributes to knowledge",
+                    arabic: "- مشاركة مع الممرضين الآخرين<br>- بغض النظر عن النتائج<br>- تساهم في المعرفة"
+                }
+            },
+            {
+                front: "Research Problem Considerations",
+                back: {
+                    term: "Research Problem Considerations",
+                    translation: "اعتبارات مشكلة البحث",
+                    english: "- Ethical issues<br>- Significance to nursing<br>- Personal motivation<br>- Manageable magnitude",
+                    arabic: "- القضايا الأخلاقية<br>- الأهمية للتمريض<br>- الدافع الشخصي<br>- حجم قابل للإدارة"
+                }
+            },
+            {
+                front: "Problem Statement Criteria",
+                back: {
+                    term: "Problem Statement Criteria",
+                    translation: "معايير بيان المشكلة",
+                    english: "- Interrogative form<br>- Includes population and variables<br>- Empirically testable",
+                    arabic: "- شكل استفهامي<br>- يشمل السكان والمتغيرات<br>- قابل للاختبار تجريبياً"
+                }
+            },
+            {
+                front: "Literature Sources",
+                back: {
+                    term: "Literature Sources",
+                    translation: "مصادر الأدبيات",
+                    english: "- Published and unpublished materials<br>- Dissertations<br>- Articles and books",
+                    arabic: "- مواد منشورة وغير منشورة<br>- رسائل جامعية<br>- مقالات وكتب"
+                }
+            },
+            {
+                front: "Personal Experience",
+                back: {
+                    term: "Personal Experience",
+                    translation: "الخبرة الشخصية",
+                    english: "- Nurses' everyday experience<br>- Clinical observations<br>- Practice challenges",
+                    arabic: "- الخبرة اليومية للممرضين<br>- الملاحظات السريرية<br>- تحديات الممارسة"
+                }
+            },
+            {
+                front: "Existing Theories",
+                back: {
+                    term: "Existing Theories",
+                    translation: "النظريات الحالية",
+                    english: "- From nursing and other disciplines<br>- Provide frameworks<br>- Need testing in nursing",
+                    arabic: "- من التمريض والتخصصات الأخرى<br>- توفر أطراً<br>- تحتاج للاختبار في التمريض"
+                }
+            },
+            {
+                front: "Previous Research",
+                back: {
+                    term: "Previous Research",
+                    translation: "البحث السابق",
+                    english: "- Replication studies<br>- Refinements to treatments<br>- Building on findings",
+                    arabic: "- دراسات التكرار<br>- تحسينات على العلاجات<br>- البناء على النتائج"
+                }
+            },
+            {
+                front: "Independent Variable",
+                back: {
+                    term: "Independent Variable",
+                    translation: "المتغير المستقل",
+                    english: "- What researchers change<br>- Manipulated in study<br>- Cause in cause-effect",
+                    arabic: "- ما يغيره الباحثون<br>- يتم التلاعب به في الدراسة<br>- السبب في السبب والنتيجة"
+                }
+            },
+            {
+                front: "Dependent Variable",
+                back: {
+                    term: "Dependent Variable",
+                    translation: "المتغير التابع",
+                    english: "- What researchers measure<br>- Outcome of interest<br>- Effect in cause-effect",
+                    arabic: "- ما يقيسه الباحثون<br>- النتيجة محل الاهتمام<br>- النتيجة في السبب والنتيجة"
+                }
+            },
+            {
+                front: "Randomization",
+                back: {
+                    term: "Randomization",
+                    translation: "العشوائية",
+                    english: "- Systematic selection<br>- Equal probability of selection<br>- Key to experimental design",
+                    arabic: "- اختيار منهجي<br>- احتمالية متساوية للاختيار<br>- مفتاح التصميم التجريبي"
+                }
+            },
+            {
+                front: "Primary Source",
+                back: {
+                    term: "Primary Source",
+                    translation: "المصدر الأولي",
+                    english: "- Original publication<br>- Firsthand information<br>- Direct source",
+                    arabic: "- منشور أصلي<br>- معلومات مباشرة<br>- مصدر مباشر"
+                }
+            },
+            {
+                front: "Secondary Source",
+                back: {
+                    term: "Secondary Source",
+                    translation: "المصدر الثانوي",
+                    english: "- Author writes about another's work<br>- Reviews fall into this category<br>- Interpretation of primary sources",
+                    arabic: "- مؤلف يكتب عن عمل آخر<br>- المراجعات تقع في هذه الفئة<br>- تفسير المصادر الأولية"
+                }
+            },
+            {
+                front: "Correlational Format",
+                back: {
+                    term: "Correlational Format",
+                    translation: "صيغة الارتباط",
+                    english: "- 'Is there a correlation between X and Y?'<br>- Examines relationships<br>- No manipulation",
+                    arabic: "- 'هل هناك ارتباط بين X و Y؟'<br>- تفحص العلاقات<br>- لا يوجد تلاعب"
+                }
+            },
+            {
+                front: "Comparative Format",
+                back: {
+                    term: "Comparative Format",
+                    translation: "صيغة المقارنة",
+                    english: "- 'Is there a difference in Y between groups?'<br>- Compares groups or conditions<br>- No manipulation",
+                    arabic: "- 'هل هناك فرق في Y بين المجموعات؟'<br>- تقارن المجموعات أو الظروف<br>- لا يوجد تلاعب"
+                }
+            },
+            {
+                front: "Instrument",
+                back: {
+                    term: "Instrument",
+                    translation: "الأداة",
+                    english: "- Tool for measuring variables<br>- Questionnaire or interview guide<br>- Must be reliable",
+                    arabic: "- أداة لقياس المتغيرات<br>- استبيان أو دليل مقابلة<br>- يجب أن تكون موثوقة"
+                }
+            },
+            {
+                front: "Test-Retest Reliability",
+                back: {
+                    term: "Test-Retest Reliability",
+                    translation: "موثوقية الاختبار-إعادة الاختبار",
+                    english: "- Similar results on separate occasions<br>- Consistency over time<br>- Type of reliability",
+                    arabic: "- نتائج متشابهة في مناسبات منفصلة<br>- اتساق مع مرور الوقت<br>- نوع من الموثوقية"
+                }
+            },
+            {
+                front: "Statistical Procedures",
+                back: {
+                    term: "Statistical Procedures",
+                    translation: "الإجراءات الإحصائية",
+                    english: "- Reduce large amounts of information<br>- Make data interpretable<br>- Identify patterns",
+                    arabic: "- تقلل كميات كبيرة من المعلومات<br>- تجعل البيانات قابلة للتفسير<br>- تحدد الأنماط"
+                }
+            },
+            {
+                front: "Conceptual Framework",
+                back: {
+                    term: "Conceptual Framework",
+                    translation: "الإطار المفاهيمي",
+                    english: "- Structure for research<br>- Guides interpretation<br>- Based on theory",
+                    arabic: "- هيكل للبحث<br>- يوجه التفسير<br>- يستند إلى نظرية"
+                }
+            },
+            {
+                front: "Methodology",
+                back: {
+                    term: "Methodology",
+                    translation: "المنهجية",
+                    english: "- Research design and methods<br>- How study is conducted<br>- Part of interpretation",
+                    arabic: "- تصميم البحث والطرق<br>- كيفية إجراء الدراسة<br>- جزء من التفسير"
+                }
+            },
+            {
+                front: "Dissemination",
+                back: {
+                    term: "Dissemination",
+                    translation: "النشر",
+                    english: "- Sharing findings with others<br>- Essential for advancing profession<br>- Contributes to knowledge base",
+                    arabic: "- مشاركة النتائج مع الآخرين<br>- ضروري لتقدم المهنة<br>- يساهم في قاعدة المعرفة"
+                }
+            }
+        ];
+
+        let currentCardIndex = 0;
+
+        // Initialize flashcard
+        function updateFlashcard() {
+            const card = flashcardsData[currentCardIndex];
+            document.getElementById('card-front-text').textContent = card.front;
+            document.getElementById('current-card').textContent = currentCardIndex + 1;
+            document.getElementById('total-cards').textContent = flashcardsData.length;
+            
+            const backDiv = document.querySelector('.flashcard-back');
+            backDiv.innerHTML = `
+                <h2>${card.back.term}</h2>
+                <h3>(${card.back.translation})</h3>
+                <div class="dual-text-row">
+                    <div class="english-side">${card.back.english}</div>
+                    <div class="arabic-side">${card.back.arabic}</div>
+                </div>
+            `;
+        }
+
+        function flipCard() {
+            document.getElementById('flashcard').classList.toggle('flipped');
+        }
+
+        function nextCard() {
+            if (currentCardIndex < flashcardsData.length - 1) {
+                currentCardIndex++;
+                document.getElementById('flashcard').classList.remove('flipped');
+                updateFlashcard();
+            }
+        }
+
+        function prevCard() {
+            if (currentCardIndex > 0) {
+                currentCardIndex--;
+                document.getElementById('flashcard').classList.remove('flipped');
+                updateFlashcard();
+            }
+        }
+
+        function speakFlashcard() {
+            const card = flashcardsData[currentCardIndex];
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(card.back.term);
+                u.lang = 'en-US';
+                u.rate = 0.75;
+                window.speechSynthesis.speak(u);
+            }
+        }
+
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'en-US';
+                u.rate = 0.85;
+                window.speechSynthesis.speak(u);
+            }
+        }
+
+        function checkAnswer(element, isCorrect) {
+            const options = element.parentElement.querySelectorAll('.option');
+            const explanation = element.parentElement.nextElementSibling;
+            
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+            
+            if (isCorrect) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('wrong');
+                options.forEach(opt => {
+                    if (opt !== element && !opt.classList.contains('wrong')) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+            
+            explanation.style.display = 'block';
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('dark', isDark);
+            document.querySelector('.theme-toggle').textContent = isDark ? '☀️' : '🌙';
+        }
+
+        function navigateToPage(id, link) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+            document.getElementById(id).classList.add('active-page');
+            document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+            link.classList.add('active');
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        // Hide header on scroll
+        let lastScroll = 0;
+        window.addEventListener('scroll', () => {
+            let scroll = window.pageYOffset;
+            const header = document.querySelector('header');
+            if (scroll > lastScroll && scroll > 100) {
+                header.classList.add('hidden');
+            } else {
+                header.classList.remove('hidden');
+            }
+            lastScroll = scroll;
+        });
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('dark') === 'true') {
+                document.body.classList.add('dark-mode');
+                document.querySelector('.theme-toggle').textContent = '☀️';
+            }
+            updateFlashcard();
+            
+            // Hide welcome screen after 4 seconds
+            setTimeout(() => {
+                const w = document.getElementById('welcome-screen');
+                w.style.opacity = '0';
+                setTimeout(() => w.style.display = 'none', 500);
+            }, 4000);
+        });
+    </script>
+</body>
+</html>
